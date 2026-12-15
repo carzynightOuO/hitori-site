@@ -69,11 +69,11 @@
   @media (max-width:900px){.layout{grid-template-columns:1fr}}
 
   /* stage */
-  .stage{position:relative;border-radius:14px;overflow:hidden;min-height:340px;background:#79c4f2}
+  .stage{position:relative;border-radius:14px;overflow:hidden;min-height:440px;background:#79c4f2}
   .stage img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%}
   .stage.shake{animation:shake .45s}
   @keyframes shake{0%,100%{transform:none}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,3px)}}
-  .enemy-info{position:relative;z-index:3;margin:12px auto 0;max-width:520px;background:rgba(7,28,52,.72);border:1.5px solid rgba(255,255,255,.4);
+  .enemy-info{position:relative;z-index:3;margin:12px 12px 0 auto;max-width:min(520px,calc(100% - 24px));background:rgba(7,28,52,.72);border:1.5px solid rgba(255,255,255,.4);
     border-radius:14px;padding:10px 14px;backdrop-filter:blur(4px)}
   .enemy-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .enemy-name{font-family:"Noto Serif TC",serif;font-weight:900;font-size:19px}
@@ -99,12 +99,95 @@
   .tag{font-size:11.5px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 9px}
   .tag.bad{background:rgba(229,72,77,.35)} .tag.good{background:rgba(55,201,120,.35)}
 
-  .enemy-sprite{position:relative;z-index:2;display:flex;justify-content:center;padding:6px 0 26px}
-  .enemy-sprite svg{width:min(300px,62vw);height:auto;filter:drop-shadow(0 16px 14px rgba(6,40,80,.4));animation:bob 3.2s ease-in-out infinite}
+  /* battlefield: party models left, enemy model right */
+  .battlefield{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;
+    gap:8px;padding:4px 3% 52px}
+  .party-models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(330px,47%);flex:none}
+  .pmodel{position:relative;background:none;border:0;padding:0 2px;color:#fff;text-align:center;min-height:0}
+  .pmodel:nth-child(2){transform:translateY(14px)}
+  .pmodel:nth-child(3){transform:translateY(-4px)}
+  .pmodel:nth-child(4){transform:translateY(10px)}
+  .pmodel .model-inner{display:block;animation:idleBob 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.35s)}
+  .pmodel svg{height:clamp(104px,15vw,132px);width:auto;max-width:100%;filter:drop-shadow(0 10px 8px rgba(6,40,80,.35))}
+  .pmodel:nth-child(-n+2) svg{height:clamp(92px,13vw,116px)}
+  @keyframes idleBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .pmodel::after{content:"";position:absolute;left:50%;bottom:24px;width:72%;height:16px;transform:translateX(-50%);
+    border:2.5px solid transparent;border-radius:50%;transition:border-color .2s;pointer-events:none}
+  .pmodel.selected::after{border-color:var(--gold);box-shadow:0 0 12px rgba(232,182,76,.8)}
+  .pmodel.ougi-ready::after{border-color:#ffd94d;animation:ringPulse 1s ease-in-out infinite}
+  @keyframes ringPulse{0%,100%{box-shadow:0 0 6px rgba(255,210,60,.5)}50%{box-shadow:0 0 18px rgba(255,210,60,1)}}
+  .pmodel .model-name{display:inline-block;font-size:12px;font-weight:900;background:rgba(7,28,52,.62);
+    border-radius:999px;padding:1px 9px;margin-top:-8px;position:relative;z-index:1}
+  .pmodel .model-hp{display:block;height:6px;margin:3px auto 0;width:72%;border-radius:999px;
+    background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.4);overflow:hidden}
+  .pmodel .model-hp i{display:block;height:100%;background:linear-gradient(90deg,#2fbf71,#7be495);transition:width .5s ease}
+  .pmodel.dead{opacity:.45;filter:grayscale(.85)}
+  .pmodel.dead .model-inner{animation:none;transform:rotate(-72deg) translateY(16px)}
+  .pmodel .weapon{transform-box:fill-box;transform-origin:15% 88%}
+  .pmodel .cape{transform-box:fill-box;transform-origin:80% 0;animation:capeSway 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*.35s)}
+  @keyframes capeSway{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+  /* party action animations */
+  .pmodel.attacking .model-inner{animation:dashAttack .62s ease-in-out}
+  @keyframes dashAttack{
+    0%{transform:translate(0,0)}
+    32%{transform:translate(clamp(52px,11vw,138px),-16px) rotate(4deg)}
+    48%{transform:translate(clamp(60px,12.5vw,154px),2px) rotate(-3deg)}
+    72%{transform:translate(clamp(26px,6vw,70px),-6px)}
+    100%{transform:translate(0,0)}}
+  .pmodel.attacking .weapon{animation:swing .62s ease-in-out}
+  @keyframes swing{0%{transform:rotate(0)}30%{transform:rotate(-34deg)}48%{transform:rotate(58deg)}100%{transform:rotate(0)}}
+  .pmodel.ougi-attacking .model-inner{animation:ougiDash .9s ease-in-out}
+  @keyframes ougiDash{
+    0%{transform:translate(0,0) scale(1)}
+    30%{transform:translate(clamp(40px,8vw,100px),-34px) scale(1.14)}
+    52%{transform:translate(clamp(68px,13vw,166px),0) scale(1.18) rotate(-4deg)}
+    100%{transform:translate(0,0) scale(1)}}
+  .pmodel.ougi-attacking svg{filter:drop-shadow(0 0 18px rgba(255,200,50,.95))}
+  .pmodel.ougi-attacking .weapon{animation:swing .9s ease-in-out}
+  .pmodel.casting .model-inner{animation:castHop .72s ease-in-out}
+  @keyframes castHop{0%,100%{transform:translateY(0)}35%{transform:translateY(-18px) scale(1.07)}60%{transform:translateY(-8px) scale(1.04)}}
+  .pmodel.casting .weapon{animation:raiseWeapon .72s ease-in-out}
+  @keyframes raiseWeapon{0%,100%{transform:rotate(0)}40%{transform:rotate(-42deg)}}
+  .pmodel.casting svg{filter:drop-shadow(0 0 14px rgba(140,210,255,.95))}
+  .pmodel.hurt .model-inner{animation:modelHurt .42s ease-out}
+  @keyframes modelHurt{0%{transform:translate(0,0);filter:brightness(2.2) sepia(1) hue-rotate(-45deg)}
+    40%{transform:translate(-16px,-4px) rotate(-5deg)}100%{transform:translate(0,0);filter:none}}
+  .pmodel.healing .model-inner{animation:healGlow .8s ease-in-out}
+  @keyframes healGlow{0%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+  .pmodel.healing svg{filter:drop-shadow(0 0 16px rgba(110,255,170,.95)) brightness(1.25)}
+  .pmodel .pdmg{position:absolute;left:50%;top:2px;transform:translateX(-50%);font-weight:900;font-size:21px;
+    color:#ff8a7a;text-shadow:0 2px 6px rgba(0,0,0,.75);animation:rise 1s ease-out forwards;pointer-events:none;z-index:5;white-space:nowrap}
+  .pmodel .pdmg.heal{color:#7be495}
+
+  .enemy-sprite{position:relative;flex:none;display:flex;justify-content:flex-end}
+  .enemy-sprite .flip{transform:scaleX(-1)}
+  .enemy-sprite svg{width:min(292px,44vw);height:auto;filter:drop-shadow(0 16px 14px rgba(6,40,80,.4));animation:bob 3.2s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .enemy-sprite.hit{animation:enemyKnock .38s ease-out}
+  @keyframes enemyKnock{0%{transform:translateX(0)}35%{transform:translateX(20px) rotate(1.5deg)}100%{transform:translateX(0)}}
   .enemy-sprite.hit svg{animation:hitflash .35s}
   @keyframes hitflash{0%{filter:brightness(2.4) drop-shadow(0 0 22px #fff)}100%{filter:drop-shadow(0 16px 14px rgba(6,40,80,.4))}}
-  .enemy-sprite.dead svg{transition:all .8s;opacity:0;transform:translateY(26px) scale(.92)}
+  .enemy-sprite.lunging{animation:enemyLunge .72s ease-in-out}
+  @keyframes enemyLunge{0%,100%{transform:translateX(0)}
+    38%{transform:translateX(clamp(-150px,-13vw,-58px)) translateY(-12px) rotate(-2deg)}
+    55%{transform:translateX(clamp(-162px,-14vw,-64px)) translateY(2px)}}
+  .enemy-sprite.special-lunge{animation:enemySpecial .85s ease-in-out}
+  @keyframes enemySpecial{0%,100%{transform:translateX(0) scale(1)}
+    30%{transform:translateX(18px) translateY(-22px) scale(1.07)}
+    52%{transform:translateX(clamp(-190px,-16vw,-72px)) translateY(4px) scale(1.1) rotate(-3deg)}}
+  .enemy-sprite.broken svg{animation:brokenSway 1.1s ease-in-out infinite}
+  @keyframes brokenSway{0%,100%{transform:rotate(-3deg) translateY(4px)}50%{transform:rotate(3deg) translateY(9px)}}
+  .enemy-sprite.dead svg{transition:all .8s;opacity:0;transform:translateY(26px) scale(.92);animation:none}
+  /* hit effects */
+  .fx-slash{position:absolute;z-index:6;right:9%;top:44%;width:104px;height:104px;pointer-events:none;
+    animation:slashIn .4s ease-out forwards}
+  .fx-slash::before,.fx-slash::after{content:"";position:absolute;left:0;width:100%;height:7px;border-radius:999px;
+    background:linear-gradient(90deg,transparent,#fff 30%,#ffd94d 70%,transparent);
+    box-shadow:0 0 14px rgba(255,210,80,.95)}
+  .fx-slash::before{top:34%;transform:rotate(-38deg)}
+  .fx-slash::after{top:58%;transform:rotate(-58deg)}
+  @keyframes slashIn{0%{opacity:0;transform:scale(.55) rotate(8deg)}35%{opacity:1}100%{opacity:0;transform:scale(1.2) rotate(-4deg)}}
+  .fx-orb{position:absolute;z-index:6;left:26%;top:56%;width:24px;height:24px;border-radius:50%;pointer-events:none}
   .turn-badge{position:absolute;z-index:3;left:12px;bottom:12px;background:rgba(7,28,52,.72);border:1px solid rgba(255,255,255,.4);
     border-radius:999px;padding:5px 13px;font-weight:900;font-size:13px}
   .intent{position:absolute;z-index:3;right:12px;bottom:12px;background:rgba(7,28,52,.72);border:1px solid rgba(255,255,255,.4);
@@ -230,12 +313,20 @@
     .member svg{width:46px;height:46px}
     .member .mname{font-size:12.5px}
     .member .nums{font-size:10.5px}
-    .stage{min-height:300px}
+    .stage{min-height:400px}
+    .battlefield{padding:2px 1% 48px}
+    .party-models{width:49%}
+    .pmodel svg{height:96px}
+    .pmodel:nth-child(-n+2) svg{height:84px}
+    .pmodel .model-name{font-size:10.5px;padding:0 6px}
+    .enemy-sprite svg{width:45vw}
     .intent{display:none}
     .btn-attack{font-size:21px}
   }
   @media (prefers-reduced-motion:reduce){
-    .enemy-sprite svg{animation:none}
+    .enemy-sprite svg,.pmodel .model-inner,.pmodel .cape{animation:none}
+    .pmodel.attacking .model-inner,.pmodel.ougi-attacking .model-inner,
+    .pmodel.casting .model-inner,.enemy-sprite.lunging,.enemy-sprite.special-lunge{animation-duration:.01s}
     html{scroll-behavior:auto}
   }
 </style>
@@ -297,7 +388,10 @@
               </div>
               <div class="debuffs" id="enemyTags"></div>
             </div>
-            <div class="enemy-sprite" id="enemySprite"></div>
+            <div class="battlefield">
+              <div class="party-models" id="partyModels" aria-label="騎空團（左側）"></div>
+              <div class="enemy-sprite" id="enemySprite"></div>
+            </div>
             <div class="turn-badge" id="turnBadge">第 1 回合</div>
             <div class="intent" id="intent"></div>
             <div class="cutin" id="cutin"><div class="band">
@@ -349,7 +443,7 @@
       <div class="step"><div class="no">1</div><h3>先放技能</h3>
         <p>點選下方任一角色，在右側使用他的技能——輸出、治療、降防、拖慢敵人特技都可以。技能有冷卻回合數，召喚石與綠藥水也一樣，攻擊前都能用。</p></div>
       <div class="step"><div class="no">2</div><h3>按下攻擊</h3>
-        <p>全隊依序普通攻擊並累積奧義槽，偶爾還會連擊。奧義槽集滿 100% 的角色，攻擊時會改為解放奧義；同一回合兩人以上解放，就會追加連鎖爆發。</p></div>
+        <p>左側的四名角色會依序衝向右側的敵人揮擊，並累積奧義槽，偶爾還會連擊。奧義槽集滿 100% 的角色，攻擊時會改為躍起解放奧義；同一回合兩人以上解放，就會追加連鎖爆發。敵人反擊時也會朝隊伍撲過來。</p></div>
       <div class="step"><div class="no">3</div><h3>看懂敵人</h3>
         <p>敵人頭上的菱形是特技蓄力，集滿就放全體大招。黃色模式槽集滿會進入 Overdrive 變得更兇，把它打空就能讓敵人 Break、癱瘓一回合。</p></div>
     </div>
@@ -470,6 +564,37 @@ function avatarSVG(m, size){
     + weapon + '</svg>';
 }
 
+var ELEM_COLORS = {"火":"#ff6b4a","水":"#3aa0ff","土":"#c98a3d","風":"#3ecf8e","光":"#f2c94c","闇":"#9b6bff"};
+
+/* full-body battlefield model, facing right toward the enemy */
+function modelSVG(m){
+  var ec = ELEM_COLORS[m.elem] || "#2f9be8";
+  var weapon = "";
+  if (m.weapon === "sword") weapon = '<g class="weapon"><path d="M86 82 L114 34 L120 40 L96 90 Z" fill="#dbe6f2" stroke="#8fa3ba" stroke-width="1.5"/><rect x="78" y="82" width="18" height="6" rx="3" transform="rotate(-52 87 85)" fill="#e8b64c"/><rect x="76" y="88" width="7" height="14" rx="3" transform="rotate(-52 80 95)" fill="#7a4a21"/></g>';
+  if (m.weapon === "staff") weapon = '<g class="weapon"><rect x="100" y="34" width="6" height="92" rx="3" fill="#a9743f"/><circle cx="103" cy="26" r="12" fill="#ffe9a8" stroke="#e8b64c" stroke-width="3.5"/><circle cx="103" cy="26" r="5" fill="#fff7dd"/></g>';
+  if (m.weapon === "bow")   weapon = '<g class="weapon"><path d="M96 22 Q122 66 96 112" fill="none" stroke="#a9743f" stroke-width="6" stroke-linecap="round"/><line x1="96" y1="22" x2="96" y2="112" stroke="#e8f4ff" stroke-width="2"/><line x1="72" y1="67" x2="108" y2="67" stroke="#8fa3ba" stroke-width="3"/><path d="M108 67 l-9-5 v10 Z" fill="#dbe6f2"/></g>';
+  if (m.weapon === "wand")  weapon = '<g class="weapon"><rect x="88" y="52" width="6" height="52" rx="3" transform="rotate(24 91 78)" fill="#5b3a8a"/><path d="M106 22 l5 12 13 1 -10 8 3 13 -11-7 -11 7 3-13 -10-8 13-1 Z" fill="#ffb020" stroke="#c98f1f" stroke-width="2"/></g>';
+  return '<svg viewBox="0 0 124 150" role="img" aria-label="' + m.name + '">'
+    + '<ellipse cx="56" cy="142" rx="36" ry="7" fill="rgba(10,50,100,.3)"/>'
+    + '<path class="cape" d="M40 62 Q14 84 18 128 Q34 118 44 126 Q40 92 48 68Z" fill="' + ec + '" opacity=".9"/>'
+    + '<path d="M44 104 L40 134 L54 134 L57 110Z" fill="#3c4a63"/><path d="M64 104 L70 134 L84 134 L76 106Z" fill="#46587a"/>'
+    + '<path d="M36 134 h20 v7 h-22Z" fill="#7a4a21"/><path d="M66 134 h20 l4 7 h-24Z" fill="#7a4a21"/>'
+    + '<path d="M36 66 Q38 104 44 112 L78 112 Q84 92 82 66 Q60 56 36 66Z" fill="' + m.outfit + '"/>'
+    + '<path d="M48 62 L60 80 L72 62 L66 58 L60 68 L54 58Z" fill="#ffffff" opacity=".9"/>'
+    + '<rect x="40" y="98" width="42" height="8" rx="3" fill="#5a3a1a"/><circle cx="61" cy="102" r="5" fill="' + ec + '" stroke="#fff" stroke-width="1.5"/>'
+    + '<path d="M38 70 Q26 88 30 104 L42 102 Q42 86 46 76Z" fill="' + m.outfit + '"/>'
+    + '<circle cx="34" cy="106" r="6" fill="' + m.skin + '"/>'
+    + '<path d="M80 70 Q92 78 94 90 L84 96 Q78 84 74 78Z" fill="' + m.outfit + '"/>'
+    + '<circle cx="60" cy="38" r="25" fill="' + m.skin + '"/>'
+    + '<path d="M33 42 Q30 10 60 9 Q90 10 87 42 Q84 24 70 20 Q76 30 74 37 Q64 22 47 24 Q36 26 33 42Z" fill="' + m.hair + '"/>'
+    + '<path d="M35 40 Q33 62 40 70 L46 64 Q40 52 41 40Z" fill="' + m.hair + '"/>'
+    + '<circle cx="56" cy="42" r="3.1" fill="#26324a"/><circle cx="74" cy="42" r="3.1" fill="#26324a"/>'
+    + '<path d="M62 54 Q68 58 74 54" fill="none" stroke="#b5654a" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<circle cx="46" cy="51" r="4.4" fill="#ffb59e" opacity=".65"/><circle cx="80" cy="51" r="4.4" fill="#ffb59e" opacity=".65"/>'
+    + '<circle cx="90" cy="94" r="6.5" fill="' + m.skin + '"/>'
+    + weapon + '</svg>';
+}
+
 var ENEMY_SVG = {
   slime: '<svg viewBox="0 0 300 240" role="img" aria-label="雲朵史萊姆王">'
     + '<ellipse cx="150" cy="222" rx="92" ry="13" fill="rgba(10,50,100,.28)"/>'
@@ -564,23 +689,53 @@ function log(msg, cls){
   box.insertBefore(el, box.firstChild);
   while (box.children.length > 50) box.removeChild(box.lastChild);
 }
-function floatDmg(text, cls, sub){
+function floatDmg(text, cls, sub, side){
   var stage = $("stage"), d = document.createElement("div");
   d.className = "dmg" + (cls ? " " + cls : "");
   d.innerHTML = text + (sub ? "<small>" + sub + "</small>" : "");
-  d.style.left = rand(38, 62) + "%";
-  d.style.top = rand(30, 44) + "%";
+  d.style.left = (side === "party" ? rand(12, 30) : rand(66, 84)) + "%";
+  d.style.top = rand(42, 56) + "%";
   stage.appendChild(d);
   setTimeout(function(){ d.remove(); }, 1050);
 }
 function memberFloat(idx, text, cls){
-  var card = document.querySelectorAll(".member")[idx];
-  if (!card) return;
+  var model = document.querySelectorAll(".pmodel")[idx];
+  if (!model) return;
   var d = document.createElement("div");
   d.className = "pdmg" + (cls ? " " + cls : "");
   d.textContent = text;
-  card.appendChild(d);
+  model.appendChild(d);
   setTimeout(function(){ d.remove(); }, 1050);
+}
+/* ---- battlefield animation helpers ---- */
+function modelEl(idx){ return document.querySelectorAll(".pmodel")[idx]; }
+function playAnim(el, cls, dur){
+  if (!el) return;
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(function(){ el.classList.remove(cls); }, dur);
+}
+function slashFx(){
+  var stage = $("stage"), d = document.createElement("div");
+  d.className = "fx-slash";
+  stage.appendChild(d);
+  setTimeout(function(){ d.remove(); }, 430);
+}
+function orbFx(color, big){
+  var stage = $("stage"), d = document.createElement("div");
+  d.className = "fx-orb";
+  var size = big ? 52 : 24;
+  d.style.width = size + "px"; d.style.height = size + "px";
+  d.style.background = "radial-gradient(circle at 35% 35%, #ffffff, " + color + " 65%)";
+  d.style.boxShadow = "0 0 18px 6px " + color;
+  stage.appendChild(d);
+  var dx = stage.clientWidth * 0.44;
+  if (d.animate){
+    d.animate([
+      { transform:"translate(0,0) scale(1)", opacity:1 },
+      { transform:"translate(" + dx + "px,-30px) scale(.8)", opacity:.95 }
+    ], { duration: big ? 520 : 380, easing:"ease-in" });
+  }
+  setTimeout(function(){ d.remove(); }, big ? 550 : 410);
 }
 async function cutin(who, what, gold){
   $("cutinWho").textContent = who;
@@ -628,11 +783,32 @@ function startBattle(idx){
   state.buffs = { atkUp:0, defUp:0, enemyDefDown:0, enemyAtkDown:0 };
   $("overlay").classList.remove("show");
   $("enemySprite").className = "enemy-sprite";
-  $("enemySprite").innerHTML = ENEMY_SVG[s.sprite];
+  $("enemySprite").innerHTML = '<div class="flip">' + ENEMY_SVG[s.sprite] + '</div>';
+  buildPartyModels();
   $("log").innerHTML = "";
   log("<span class='t'>— 第 " + (idx+1) + " 關 —</span> " + s.intro, "sys");
   log("戰鬥開始！先使用技能，再按下「攻擊」。", "sys");
   render();
+}
+
+function buildPartyModels(){
+  var box = $("partyModels");
+  box.innerHTML = "";
+  state.party.forEach(function(m, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pmodel";
+    b.style.setProperty("--i", i);
+    b.setAttribute("aria-label", "選擇 " + m.name);
+    b.innerHTML = '<span class="model-inner">' + modelSVG(m) + '</span>'
+      + '<span class="model-name">' + m.name + '</span>'
+      + '<span class="model-hp"><i style="width:100%"></i></span>';
+    b.addEventListener("click", function(){
+      if (state.busy) return;
+      state.selected = i; render();
+    });
+    box.appendChild(b);
+  });
 }
 
 function buildParty(){
@@ -718,12 +894,24 @@ function render(){
   else if (e.diamonds + 1 >= e.diamondsMax){ intent.textContent = "⚠ 下一回合將發動特技「" + e.specialName + "」"; intent.className = "intent warn"; }
   else { intent.textContent = "特技「" + e.specialName + "」蓄力中（" + e.diamonds + "/" + e.diamondsMax + "）"; intent.className = "intent"; }
 
+  $("enemySprite").classList.toggle("broken", e.mode === "break" && e.hp > 0);
+  if ($("partyModels").children.length !== state.party.length) buildPartyModels();
+  var models = document.querySelectorAll(".pmodel");
+  state.party.forEach(function(m, i){
+    var md = models[i]; if (!md) return;
+    md.classList.toggle("selected", i === state.selected);
+    md.classList.toggle("ougi-ready", m.hp > 0 && m.charge >= 100);
+    md.classList.toggle("dead", m.hp <= 0);
+    var hpBar = md.querySelector(".model-hp i");
+    if (hpBar) hpBar.style.width = Math.max(0, m.hp / m.maxHp * 100) + "%";
+  });
   if ($("party").children.length !== state.party.length) buildParty();
   var cards = document.querySelectorAll(".member");
   state.party.forEach(function(m, i){
     var c = cards[i]; if (!c) return;
-    c.className = "member" + (i === state.selected ? " selected" : "")
-      + (m.hp > 0 && m.charge >= 100 ? " ougi-ready" : "") + (m.hp <= 0 ? " dead" : "");
+    c.classList.toggle("selected", i === state.selected);
+    c.classList.toggle("ougi-ready", m.hp > 0 && m.charge >= 100);
+    c.classList.toggle("dead", m.hp <= 0);
     var bars = c.querySelectorAll(".bar");
     var pct = Math.max(0, m.hp / m.maxHp * 100);
     bars[0].className = "bar hp" + (pct <= 25 ? " low" : "");
@@ -757,8 +945,8 @@ function damageEnemy(raw, elem, label){
   e.hp -= dmg;
   var crit = em > 1;
   floatDmg(fmt(dmg), crit ? "crit" : "", em > 1 ? "有利屬性！" : (em < 1 ? "不利屬性" : (label || "")));
-  var spr = $("enemySprite");
-  spr.classList.remove("hit"); void spr.offsetWidth; spr.classList.add("hit");
+  slashFx();
+  playAnim($("enemySprite"), "hit", 400);
   if (e.hp > 0){
     var delta = dmg / e.maxHp * 260;
     if (e.mode === "normal"){
@@ -786,7 +974,7 @@ function healMember(idx, amount){
   if (m.hp <= 0) return 0;
   var healed = Math.min(amount, m.maxHp - m.hp);
   m.hp += healed;
-  if (healed > 0) memberFloat(idx, "+" + fmt(healed), "heal");
+  if (healed > 0){ memberFloat(idx, "+" + fmt(healed), "heal"); playAnim(modelEl(idx), "healing", 820); }
   return healed;
 }
 
@@ -799,8 +987,8 @@ function damageMember(idx, raw){
   m.hp -= dmg;
   m.charge = Math.min(100, m.charge + 6);
   memberFloat(idx, "-" + fmt(dmg), "");
-  var card = document.querySelectorAll(".member")[idx];
-  if (card){ card.classList.add("hurt"); setTimeout(function(){ card.classList.remove("hurt"); }, 380); }
+  playAnim(modelEl(idx), "hurt", 440);
+  playAnim(document.querySelectorAll(".member")[idx], "hurt", 380);
   if (m.hp <= 0){ m.hp = 0; m.charge = 0; log("<b>" + m.name + "</b> 倒下了……", "bad"); }
   return dmg;
 }
@@ -856,7 +1044,19 @@ async function useSkill(mi, si){
   sk.cdLeft = sk.cd;
   log("<b>" + m.name + "</b> 使用「" + sk.name + "」！");
   render();
-  await sleep(420);
+  var isDmgSkill = ["dmg","dmgDefDown","dmgCharge","multi","slow"].indexOf(sk.kind) >= 0;
+  if (isDmgSkill && m.weapon === "sword"){
+    playAnim(modelEl(mi), "attacking", 620);
+    await sleep(320);
+  } else if (isDmgSkill){
+    playAnim(modelEl(mi), "casting", 720);
+    await sleep(300);
+    orbFx(ELEM_COLORS[m.elem], false);
+    await sleep(360);
+  } else {
+    playAnim(modelEl(mi), "casting", 720);
+    await sleep(420);
+  }
   if (sk.kind === "dmg" || sk.kind === "dmgDefDown" || sk.kind === "dmgCharge"){
     var d = damageEnemy(m.atk * sk.mult * atkBuffMult(), m.elem, sk.name);
     sfx("hit");
@@ -865,6 +1065,7 @@ async function useSkill(mi, si){
     if (sk.kind === "dmgCharge"){ m.charge = Math.min(100, m.charge + 20); log(m.name + " 的奧義槽提升了。", "good"); }
   } else if (sk.kind === "multi"){
     for (var h = 0; h < sk.hits && state.enemy.hp > 0; h++){
+      if (h > 0){ playAnim(modelEl(mi), "casting", 560); orbFx(ELEM_COLORS[m.elem], false); await sleep(300); }
       var md = damageEnemy(m.atk * sk.mult * atkBuffMult(), m.elem, "");
       sfx("hit");
       log("箭雨第 " + (h+1) + " 擊：" + fmt(md) + " 點傷害。");
@@ -873,17 +1074,20 @@ async function useSkill(mi, si){
   } else if (sk.kind === "healAll"){
     sfx("heal");
     state.party.forEach(function(_, i){ healMember(i, sk.amount); });
-    floatDmg("全隊回復", "heal", "");
+    floatDmg("全隊回復", "heal", "", "party");
     log("全隊回復了 " + fmt(sk.amount) + " HP。", "good");
   } else if (sk.kind === "atkUp"){
     state.buffs.atkUp = 3; sfx("heal");
+    aliveParty().forEach(function(i){ playAnim(modelEl(i), "healing", 820); });
     log("全隊攻擊力提升！", "good");
   } else if (sk.kind === "defUp"){
     state.buffs.defUp = 3; sfx("heal");
+    aliveParty().forEach(function(i){ playAnim(modelEl(i), "healing", 820); });
     log("全隊防禦提升，受到的傷害降低。", "good");
   } else if (sk.kind === "slow"){
     state.enemy.diamonds = Math.max(0, state.enemy.diamonds - 1);
     state.buffs.enemyAtkDown = 3; sfx("hit");
+    playAnim($("enemySprite"), "hit", 400);
     log(state.enemy.name + " 的特技蓄力被拖慢，攻擊力也降低了！", "good");
   }
   render();
@@ -897,6 +1101,9 @@ async function useSummon(){
   state.busy = true;
   state.summonCd = 6;
   await cutin("召喚石", "蒼空之鯨", true);
+  aliveParty().forEach(function(i){ playAnim(modelEl(i), "casting", 720); });
+  orbFx("#3aa0ff", true);
+  await sleep(500);
   var d = damageEnemy(2600 + partyLevel() * 350, null, "召喚傷害");
   sfx("ougi");
   state.party.forEach(function(m){ if (m.hp > 0) m.charge = Math.min(100, m.charge + 20); });
@@ -946,6 +1153,8 @@ async function enemyTurn(){
   if (e.diamonds >= e.diamondsMax){
     e.diamonds = 0;
     await cutin(e.name + " 的特技", e.specialName, false);
+    playAnim($("enemySprite"), "special-lunge", 870);
+    await sleep(440);
     $("stage").classList.add("shake");
     setTimeout(function(){ $("stage").classList.remove("shake"); }, 480);
     sfx("hurt");
@@ -953,6 +1162,8 @@ async function enemyTurn(){
     aliveParty().forEach(function(i){ total.push(state.party[i].name + " -" + fmt(damageMember(i, e.specialAtk))); });
     log(e.name + " 發動特技「<b>" + e.specialName + "</b>」！全體受創（" + total.join("、") + "）。", "bad");
   } else if (Math.random() < 0.3){
+    playAnim($("enemySprite"), "lunging", 740);
+    await sleep(380);
     sfx("hurt");
     var aoe = [];
     aliveParty().forEach(function(i){ aoe.push(state.party[i].name + " -" + fmt(damageMember(i, e.atk * 0.55))); });
@@ -960,6 +1171,8 @@ async function enemyTurn(){
   } else {
     var alive = aliveParty();
     var target = alive[Math.floor(Math.random() * alive.length)];
+    playAnim($("enemySprite"), "lunging", 740);
+    await sleep(380);
     sfx("hurt");
     var dmg = damageMember(target, e.atk);
     log(e.name + " 攻擊 " + state.party[target].name + "，造成 " + fmt(dmg) + " 點傷害。", "bad");
@@ -985,25 +1198,32 @@ async function attack(){
       m.charge = 0; ougiCount++;
       sfx("ougi");
       await cutin(m.name + " 的奧義", m.ougi, true);
+      playAnim(modelEl(i), "ougi-attacking", 920);
+      if (m.weapon !== "sword") orbFx(ELEM_COLORS[m.elem], true);
+      await sleep(470);
       var od = damageEnemy(m.atk * 4.6 * atkBuffMult(), m.elem, "奧義！");
       log("<b>" + m.name + "</b> 解放奧義「" + m.ougi + "」，造成 " + fmt(od) + " 點傷害！", "good");
       if (m.name === "莉莉亞"){
         state.party.forEach(function(_, j){ healMember(j, 800); });
         log("聖光同時治癒了全隊（+800 HP）。", "good");
       }
-      await sleep(560);
+      await sleep(500);
     } else {
+      playAnim(modelEl(i), "attacking", 620);
+      await sleep(320);
       var d1 = damageEnemy(m.atk * atkBuffMult(), m.elem, "");
       sfx("hit");
       m.charge = Math.min(100, m.charge + 18);
       log(m.name + " 的攻擊：" + fmt(d1) + " 點傷害。");
-      await sleep(460);
+      await sleep(340);
       if (state.enemy.hp > 0 && Math.random() < 0.16){
+        playAnim(modelEl(i), "attacking", 620);
+        await sleep(320);
         var d2 = damageEnemy(m.atk * 0.72 * atkBuffMult(), m.elem, "連擊！");
         sfx("hit");
         m.charge = Math.min(100, m.charge + 6);
         log(m.name + " 連擊！追加 " + fmt(d2) + " 點傷害。", "good");
-        await sleep(420);
+        await sleep(340);
       }
     }
     if (cards[i]) cards[i].classList.remove("lunge");
@@ -1012,6 +1232,8 @@ async function attack(){
   }
   if (ougiCount >= 2 && state.enemy.hp > 0){
     await cutin("連鎖爆發 ×" + ougiCount, "CHAIN BURST", true);
+    orbFx("#ffd94d", true);
+    await sleep(500);
     var cd = damageEnemy(1100 * ougiCount + partyLevel() * 200, null, "連鎖爆發");
     sfx("ougi");
     log("<b>連鎖爆發！</b>" + ougiCount + " 人奧義連鎖，追加 " + fmt(cd) + " 點傷害！", "good");
